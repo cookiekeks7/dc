@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord Message Sender</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 500px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            color: #5865F2;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #5865F2;
+            box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #5865F2;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #4752C4;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(88, 101, 242, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status.success {
+            background: #43b581;
+            color: white;
+            display: block;
+        }
+
+        .status.error {
+            background: #f04747;
+            color: white;
+            display: block;
+        }
+
+        .webhook-info {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #856404;
+        }
+
+        .webhook-info strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💬 Discord Sender</h1>
+        <p class="subtitle">Sende Nachrichten direkt zu Discord</p>
+        
+
+
+        <div class="input-group">
+            <label for="username">Username (optional)</label>
+            <input type="text" id="username" placeholder="Dein Name">
+        </div>
+
+        <div class="input-group">
+            <label for="message">Nachricht</label>
+            <textarea id="message" placeholder="Schreib was..."></textarea>
+        </div>
+
+        <button id="sendBtn">Senden 🚀</button>
+
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        // Hardcoded Webhook URL
+        const WEBHOOK_URL = 'https://discord.com/api/webhooks/1446254971921104926/HHYPywDUkO9kTDxcS-EHrGMZkB4aWh7WRHOhsZ8Rw6G5AQzeDzNEOfDN6ABNH3TrJRnY';
+        
+        const usernameInput = document.getElementById('username');
+        const messageInput = document.getElementById('message');
+        const sendBtn = document.getElementById('sendBtn');
+        const status = document.getElementById('status');
+
+        // Enter-Taste im Textfeld (mit Shift+Enter für neue Zeile)
+        messageInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Button Click
+        sendBtn.addEventListener('click', sendMessage);
+
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            const username = usernameInput.value.trim();
+
+            // Validierung
+            if (!message) {
+                showStatus('Nachricht darf nicht leer sein!', 'error');
+                return;
+            }
+
+            // Button disablen während dem Senden
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Wird gesendet...';
+
+            // Button disablen während dem Senden
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Wird gesendet...';
+
+            try {
+                // Discord Webhook Request
+                const payload = {
+                    content: message
+                };
+
+                // Username hinzufügen wenn ausgefüllt
+                if (username) {
+                    payload.username = username;
+                }
+
+                const response = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok || response.status === 204) {
+                    showStatus('✅ Nachricht erfolgreich gesendet!', 'success');
+                    messageInput.value = ''; // Nur Nachricht leeren, Username bleibt
+                } else {
+                    showStatus('❌ Fehler beim Senden. Status: ' + response.status, 'error');
+                }
+            } catch (error) {
+                showStatus('❌ Verbindungsfehler: ' + error.message, 'error');
+            } finally {
+                // Button wieder aktivieren
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Senden 🚀';
+            }
+        }
+
+        function showStatus(message, type) {
+            status.textContent = message;
+            status.className = 'status ' + type;
+            
+            // Nach 3 Sekunden wieder ausblenden
+            setTimeout(() => {
+                status.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
